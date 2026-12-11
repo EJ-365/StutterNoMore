@@ -1,0 +1,23 @@
+// Conversation prompts for free-talk practice, grouped by difficulty.
+export const TOPICS = [
+  'Describe your morning so far, from waking up until now.',
+  'What is a meal you could eat every week? How is it made?',
+  'Tell me about a place you would love to visit and why.',
+  'Describe your favourite film or show without saying its name.',
+  'What is something you are good at that most people do not know?',
+  'Explain how to make a cup of tea or coffee, step by step.',
+  'Talk about a teacher, coach or mentor who helped you.',
+  'What would you do with a completely free day?',
+  'Describe the street or neighbourhood where you live.',
+  'Tell a funny thing that happened to you or a friend.',
+  'What is a skill you want to learn this year, and how would you start?',
+  'Describe your job, studies or daily routine to someone who has never seen it.',
+  'Which three songs would you take to a desert island?',
+  'Talk about a time you were proud of yourself.',
+  'If you could invent one app or gadget, what would it do?',
+  'Describe a holiday or festival from your culture.',
+  'Give a one-minute introduction of yourself for a new team.',
+  'Explain the rules of a game or sport you know.',
+  'What does a perfect weekend look like for you?',
+  'Tell me about someone in your family you admire.',
+];

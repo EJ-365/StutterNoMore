@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StutterNoMore: speech practice for people who stutter</title>
+  <meta name="description" content="A free, private practice space for people who stutter: a speech camera that explains what it notices, reading drills, a fluency check-up, and tools for the nerves that come with it." />
+  <meta name="theme-color" content="#08090c" />
+  <meta name="author" content="Ejay Gabriel" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="home">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+      <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+      <symbol id="i-head" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
+      <symbol id="i-wind" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2M17.5 8a2.5 2.5 0 1 1 2 4H2M9.8 4.4A2 2 0 1 1 11 8H2"/></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+      <symbol id="i-offline" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M2 8.82a15 15 0 0 1 4.17-2.65M10.66 5c4.01-.36 8.14.9 11.34 3.76M16.85 11.25a10 10 0 0 1 2.22 1.68M5 13a10 10 0 0 1 5.24-2.76M12 20h.01"/></symbol>
+      <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./"><img src="./icons/icon.svg" alt="" width="26" height="26" /><b>StutterNoMore</b><span class="mono dim">/ free &amp; open source</span></a>
+      <nav aria-label="Homepage sections">
+        <a href="#inside">Inside</a><a href="#listens">How it listens</a><a href="#honest">Limits</a><a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn light sm" href="./app.html">Open the app <svg class="ic"><use href="#i-arrow"/></svg></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="grid-bg" aria-hidden="true"></div>
+      <div class="spot" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="pill" data-reveal><span>v1.3</span>free · open source · voice and face stay on your device</p>
+        <h1 data-reveal style="--d:80ms">Speak at your own pace,<br /><em>one word at a time.</em></h1>
+        <p class="lede" data-reveal style="--d:160ms">Talk to the speech camera. It shows you when a word gets stuck, tells you why it thinks so, and gives you one thing to try next. Built by someone who stutters, for kids, teens, adults and seniors who do too.</p>
+        <div class="actions" data-reveal style="--d:240ms">
+          <a class="btn accent" href="./app.html">Start practising <svg class="ic"><use href="#i-arrow"/></svg></a>
+          <a class="btn line" href="./app.html#/checkup"><svg class="ic"><use href="#i-clip"/></svg> Take the check-up</a>
+          <a class="btn line" href="https://github.com/EJ-365" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-gh"/></svg> Source on GitHub</a>
+          <button class="btn bare" id="installBtn" type="button"><svg class="ic"><use href="#i-download"/></svg> Install app</button>
+        </div>
+        <p class="install-tip" id="installTip" role="status" hidden></p>
+        <ul class="ticks mono" data-reveal style="--d:320ms">
+          <li><svg class="ic"><use href="#i-check"/></svg>$0 forever</li>
+          <li><svg class="ic"><use href="#i-check"/></svg>no sign-up</li>
+          <li><svg class="ic"><use href="#i-check"/></svg>no ads or tracking</li>
+          <li><svg class="ic"><use href="#i-check"/></svg>works offline</li>
+        </ul>
+
+        <figure class="demo" data-reveal style="--d:380ms" aria-label="Example of a Speech Camera session">
+          <div class="win-bar">
+            <i></i><i></i><i></i>
+            <span class="tab on"><svg class="ic"><use href="#i-mic"/></svg> Speech Camera</span>
+            <span class="tab">Reading Lab</span><span class="tab hide-sm">Check-up</span>
+            <span class="live mono"><b></b> live · example</span>
+          </div>
+          <div class="demo-body">
+            <div class="cam" id="demoCam" data-scene="0">
+              <svg class="face" viewBox="0 0 200 220" aria-hidden="true">
+                <path class="head" d="M100 18c44 0 70 32 70 82 0 58-32 102-70 102S30 158 30 100c0-50 26-82 70-82Z"/>
+                <path class="brow l" d="M58 80q14-9 28-2"/><path class="brow r" d="M114 78q14-7 28 2"/>
+                <g class="eye l"><ellipse cx="72" cy="98" rx="11" ry="6"/><circle cx="72" cy="98" r="3"/></g>
+                <g class="eye r"><ellipse cx="128" cy="98" rx="11" ry="6"/><circle cx="128" cy="98" r="3"/></g>
+                <path class="nose" d="M100 104v22l-8 4"/>
+                <path class="mouth" d="M78 154q22 12 44 0"/>
+                <g class="dots"><circle cx="58" cy="80" r="1.6"/><circle cx="86" cy="78" r="1.6"/><circle cx="114" cy="78" r="1.6"/><circle cx="142" cy="80" r="1.6"/><circle cx="61" cy="98" r="1.6"/><circle cx="83" cy="98" r="1.6"/><circle cx="117" cy="98" r="1.6"/><circle cx="139" cy="98" r="1.6"/><circle cx="100" cy="126" r="1.6"/><circle cx="78" cy="154" r="1.6"/><circle cx="122" cy="154" r="1.6"/><circle cx="100" cy="160" r="1.6"/><circle cx="44" cy="120" r="1.6"/><circle cx="156" cy="120" r="1.6"/><circle cx="100" cy="196" r="1.6"/></g>
+              </svg>
+              <span class="cam-tag mono" id="demoTag">calibrated to your relaxed face</span>
+              <div class="meters">
+                <div><span>Face tension</span><i><b id="mTension"></b></i></div>
+                <div><span>Nerves signs</span><i><b id="mNerves"></b></i></div>
+                <div><span>Mouth movement</span><i><b id="mMouth"></b></i></div>
+              </div>
+            </div>
+            <div class="side">
+              <p class="mono dim label">You said</p>
+              <p class="said" id="demoSaid" aria-live="off"></p>
+              <div class="flag" id="demoFlag"><span class="k" id="demoKind"></span><b id="demoWord"></b><em id="demoWhy"></em><span class="fb mono"><u>Confirm</u> · <u>Dismiss</u></span></div>
+              <div class="cue" id="demoCue"></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="marquee" aria-label="Everything in the app">
+      <div class="track">
+        <span><svg class="ic"><use href="#i-mic"/></svg>Speech Camera</span><span><svg class="ic"><use href="#i-book"/></svg>Reading Lab</span><span><svg class="ic"><use href="#i-clip"/></svg>Fluency Check-up</span><span><svg class="ic"><use href="#i-target"/></svg>13 Techniques</span><span><svg class="ic"><use href="#i-list"/></svg>Hard Words</span><span><svg class="ic"><use href="#i-head"/></svg>Real-life Practice</span><span><svg class="ic"><use href="#i-wind"/></svg>Calm &amp; Confidence</span><span><svg class="ic"><use href="#i-pen"/></svg>Write Flow</span><span><svg class="ic"><use href="#i-smile"/></svg>Kids Zone</span><span><svg class="ic"><use href="#i-chart"/></svg>Progress</span><span><svg class="ic"><use href="#i-globe"/></svg>6 languages</span><span><svg class="ic"><use href="#i-book"/></svg>Word meanings</span>
+      </div>
+    </section>
+
+    <section class="wrap stats" aria-label="Quick facts">
+      <div data-reveal><p class="big"><span data-count="1">1</span>%</p><p class="mono dim">of people stutter</p></div>
+      <div data-reveal style="--d:90ms"><p class="big"><span data-count="80">80</span>M</p><p class="mono dim">around the world</p></div>
+      <div data-reveal style="--d:180ms"><p class="big">$<span data-count="0">0</span></p><p class="mono dim">now, later, ever</p></div>
+      <div data-reveal style="--d:270ms"><p class="big"><span data-count="40">40</span></p><p class="mono dim">hard words explained simply</p></div>
+    </section>
+
+    <section class="wrap sec" id="inside">
+      <div data-reveal>
+        <p class="eyebrow mono"><b>01</b><i></i>The practice room</p>
+        <h2>Everything you need to practise, <em>in one quiet place.</em></h2>
+        <p class="sub">Practise on your own, at your own pace, with nobody watching. Start with a two-minute check-up and the app suggests where to go next.</p>
+      </div>
+      <div class="bento">
+        <article class="tile w4" data-reveal>
+          <div class="stage-mini read-demo" id="readDemo" aria-hidden="true"></div>
+          <div class="tile-txt"><h3>Reading Lab</h3><p>Passages for kids, teens, adults and seniors in six languages. Each word lights up as you say it, and you can read along with a calm voice (choral reading).</p></div>
+        </article>
+        <article class="tile w2" data-reveal style="--d:70ms">
+          <div class="stage-mini breathe" aria-hidden="true"><span class="ring"></span><span class="ring two"></span><b class="mono" id="breatheTxt">breathe in</b></div>
+          <div class="tile-txt"><h3>Before I speak</h3><p>A 60-second reset for the moment before a call, a class or an order: breathing, one easy start, one kind thought.</p></div>
+        </article>
+        <article class="tile w2" data-reveal style="--d:140ms">
+          <div class="stage-mini report" aria-hidden="true">
+            <p class="mono dim">Check-up report</p>
+            <div class="bar"><span>Stuttered syllables</span><i><b style="--w:32%"></b></i><em class="mono">3.2%</em></div>
+            <div class="bar"><span>Speaking pace</span><i><b style="--w:68%"></b></i><em class="mono">168/min</em></div>
+            <div class="bar"><span>Comfort</span><i><b style="--w:60%"></b></i><em class="mono">6/10</em></div>
+            <p class="mono plan">→ plan: easy onset, Reading Lab level 2</p>
+          </div>
+          <div class="tile-txt"><h3>Fluency Check-up</h3><p>Six short steps: feelings, a reading, free talk and a self-rating. You get a report you can print and a practice plan.</p></div>
+        </article>
+        <article class="tile w2" data-reveal style="--d:210ms">
+          <div class="stage-mini chat" aria-hidden="true">
+            <p class="msg them">Hi, what can I get you?</p>
+            <p class="msg me">Can I have a… <u>large</u> coffee, please?</p>
+            <p class="msg them">Sure. Name for the cup?</p>
+            <p class="msg me">Ejay.</p>
+          </div>
+          <div class="tile-txt"><h3>Real-life Practice</h3><p>Role-play the café, phone calls, a job interview or saying your own name, before you do it for real.</p></div>
+        </article>
+        <article class="tile w2" data-reveal style="--d:280ms">
+          <div class="stage-mini gloss" aria-hidden="true"><p class="mono dim">Word meanings</p><b id="glossTerm">Block</b><span id="glossDef">When a word gets stuck and no sound comes out for a moment.</span></div>
+          <div class="tile-txt"><h3>Plain words</h3><p>40 terms like "block", "%SS" and "easy onset" explained in everyday language. No textbook needed.</p></div>
+        </article>
+      </div>
+      <div class="more" data-reveal>
+        <div><span class="ico"><svg class="ic"><use href="#i-target"/></svg></span><p><b>13 techniques</b>Easy onset, light contact, pull-outs, pacing, with step-by-step drills.</p></div>
+        <div><span class="ico"><svg class="ic"><use href="#i-list"/></svg></span><p><b>Hard Words</b>Your own list of feared words, practised slowly until they feel easier.</p></div>
+        <div><span class="ico"><svg class="ic"><use href="#i-pen"/></svg></span><p><b>Write Flow</b>For when stuttering shows up on paper too: a writing check, speak-to-type and a relaxed handwriting pad.</p></div>
+        <div><span class="ico"><svg class="ic"><use href="#i-smile"/></svg></span><p><b>Kids Zone</b>Turtle talk games and stickers, plus a corner for parents.</p></div>
+        <div><span class="ico"><svg class="ic"><use href="#i-head"/></svg></span><p><b>Everyday Tools</b>Delayed and pitch-shifted feedback in headphones, a pacing beat, phone scripts.</p></div>
+        <div><span class="ico"><svg class="ic"><use href="#i-wind"/></svg></span><p><b>Calm &amp; Confidence</b>Breathing, thought records, a fear ladder and a journal.</p></div>
+        <div><span class="ico"><svg class="ic"><use href="#i-chart"/></svg></span><p><b>Progress</b>Charts of every session and a CSV you can share with your therapist.</p></div>
+        <div><span class="ico"><svg class="ic"><use href="#i-compass"/></svg></span><p><b>Where do I start?</b>A short walkthrough points you to the right place on day one.</p></div>
+        <div><span class="ico"><svg class="ic"><use href="#i-offline"/></svg></span><p><b>Install and go offline</b>Install from Chrome or Edge. It opens in its own window, even without internet.</p></div>
+      </div>
+    </section>
+
+    <section class="band" id="listens">
+      <div class="wrap sec">
+        <div data-reveal>
+          <p class="eyebrow mono"><b>02</b><i></i>How it listens</p>
+          <h2>It learns you first. <em>Then it notices.</em></h2>
+          <p class="sub">People nod, turn and blink while they talk. That is normal. The app only flags a face change when it lines up with trouble in your voice.</p>
+        </div>
+        <ol class="steps">
+          <span class="line" aria-hidden="true"></span>
+          <li data-reveal><span class="chip mono"><b>01</b> calibrate</span><h3>Learns your relaxed face</h3><p>For the first seconds it measures your own resting face, voice level and usual head movement. Everything after is compared with you, not with an average person.</p></li>
+          <li data-reveal style="--d:120ms"><span class="chip mono"><b>02</b> notice</span><h3>Flags moments with a reason</h3><p>Repeats, blocks, eyes shut on a word, a tense face, a fading voice. A smile doesn't count as tension. A head turn only counts when a stutter happens next to it.</p></li>
+          <li data-reveal style="--d:240ms"><span class="chip mono"><b>03</b> you decide</span><h3>You confirm or dismiss</h3><p>It will miss some moments and flag some smooth speech. Every flag shows why, and one tap removes it, so your numbers stay true to you.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="ages">
+      <div data-reveal>
+        <p class="eyebrow mono"><b>03</b><i></i>Made for every age</p>
+        <h2 id="ages">From a first stutter <em>to a lifetime of talking.</em></h2>
+      </div>
+      <div class="ages">
+        <div data-reveal><span class="mono dim">3–12</span><b>Kids</b><p>Turtle talk, games and stickers.</p></div>
+        <div data-reveal style="--d:60ms"><span class="mono dim">13–17</span><b>Teens</b><p>Class talks, calls and friends.</p></div>
+        <div data-reveal style="--d:120ms"><span class="mono dim">18+</span><b>Adults</b><p>Interviews, meetings, your own name.</p></div>
+        <div data-reveal style="--d:180ms"><span class="mono dim">65+</span><b>Seniors</b><p>Large text and an unhurried pace.</p></div>
+        <div data-reveal style="--d:240ms"><span class="mono dim">family</span><b>Parents &amp; listeners</b><p>How to help, and what not to say.</p></div>
+      </div>
+    </section>
+
+    <section class="quote">
+      <div class="grid-bg" aria-hidden="true"></div>
+      <blockquote class="wrap" data-reveal>
+        <p>“One of the hardest things in life is having words in your heart that you can't utter.”</p>
+        <footer><b>James Earl Jones</b><span>the voice of Darth Vader and Mufasa, who barely spoke for years as a child because of his stutter</span></footer>
+      </blockquote>
+      <p class="wrap names mono" data-reveal>Others who stutter: Joe Biden · Emily Blunt · Ed Sheeran · Samuel L. Jackson · Bill Walton</p>
+    </section>
+
+    <section class="wrap sec split" id="honest">
+      <div data-reveal>
+        <p class="eyebrow mono"><b>04</b><i></i>Honest limits</p>
+        <h2>What it <em>won't</em> do.</h2>
+        <ul class="nope">
+          <li><span><svg class="ic"><use href="#i-x"/></svg></span>Cure stuttering or diagnose anything.</li>
+          <li><span><svg class="ic"><use href="#i-x"/></svg></span>Catch every moment. You confirm what counts.</li>
+          <li><span><svg class="ic"><use href="#i-x"/></svg></span>Read your feelings. A face shows signs of tension, not what you feel.</li>
+          <li><span><svg class="ic"><use href="#i-x"/></svg></span>Replace a speech therapist. They are still the best help.</li>
+        </ul>
+      </div>
+      <div data-reveal style="--d:150ms">
+        <div class="file">
+          <p class="file-bar mono"><svg class="ic"><use href="#i-shield"/></svg> where-your-data-goes</p>
+          <dl class="mono">
+            <div><dt>Voice analysis</dt><dd>your device</dd></div>
+            <div><dt>Face tracking</dt><dd>your device</dd></div>
+            <div><dt>Recordings &amp; notes</dt><dd>your device</dd></div>
+            <div><dt>Accounts, ads, tracking</dt><dd class="no">none</dd></div>
+            <div><dt>Live captions</dt><dd class="warn">browser speech service · can be turned off</dd></div>
+          </dl>
+        </div>
+        <p class="small dim">In Chrome, live captions are made by Google's speech service. Turn captions off in Settings to keep everything on your device.</p>
+      </div>
+    </section>
+
+    <section class="wrap sec">
+      <div class="maker" data-reveal>
+        <div class="grid-bg soft" aria-hidden="true"></div>
+        <div class="avatar" aria-hidden="true"><span class="spin"></span><span class="in">EG</span></div>
+        <div>
+          <p class="eyebrow mono"><b>05</b><i></i>The maker</p>
+          <h2>Built by Ejay Gabriel.</h2>
+          <p class="role mono"><b></b> Frontend Developer</p>
+          <p class="sub">Ejay stutters too. StutterNoMore is the app he wished he had: free, private and kind. Found a bug, have an idea, or want to say hi? Send an email.</p>
+          <div class="actions">
+            <a class="btn light" href="mailto:eebudonihian@gmail.com"><svg class="ic"><use href="#i-mail"/></svg> eebudonihian@gmail.com</a>
+            <button class="btn line" type="button" id="copyEmail"><svg class="ic"><use href="#i-copy"/></svg> <span>Copy email</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-sec" id="faq">
+      <div class="wrap sec faq">
+        <div data-reveal>
+          <p class="eyebrow mono"><b>06</b><i></i>Questions</p>
+          <h2>Asked and answered.</h2>
+          <p class="sub">More in the app under Learn.</p>
+        </div>
+        <div class="qs">
+          <details data-reveal><summary>Is it really free?<span>+</span></summary><p>Yes. No paid plan, no trial, no sign-up and no ads. It is open source under the MIT license.</p></details>
+          <details data-reveal><summary>Does the camera record me?<span>+</span></summary><p>Only if you turn on "Record video", and the video stays in your browser. The live view is analysed on your device and shown like a normal video, not mirrored.</p></details>
+          <details data-reveal><summary>How accurate is it?<span>+</span></summary><p>No microphone or camera can spot every stutter. That's why it calibrates to you, shows the reason for every flag and lets you confirm or dismiss it.</p></details>
+          <details data-reveal><summary>I mostly stutter a little. Is it for me?<span>+</span></summary><p>Yes. Mild stuttering, mumbling, eyes closing on a word and the nerves before speaking are all covered.</p></details>
+          <details data-reveal><summary>Can my child use it?<span>+</span></summary><p>Yes. Pick "A child" during setup to get Kids Zone, simpler words and a parent corner. Young children do best with a parent nearby and a speech therapist.</p></details>
+          <details data-reveal><summary>Does it work offline?<span>+</span></summary><p>After the first visit, yes. Install it from the address bar in Chrome or Edge. Live captions still need the internet.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="grid-bg" aria-hidden="true"></div>
+      <div class="wrap" data-reveal>
+        <img src="./icons/icon.svg" alt="" width="64" height="64" />
+        <h2>Take a breath.<br /><em>Start talking.</em></h2>
+        <p class="dim">About 80 million people stutter. You're in good company.</p>
+        <a class="btn accent lg" href="./app.html">Open StutterNoMore, it's free <svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div>
+        <a class="brand" href="./"><img src="./icons/icon.svg" alt="" width="22" height="22" /><b>StutterNoMore</b></a>
+        <p class="dim">A free practice space for people who stutter. Private, open source and on your device.</p>
+      </div>
+      <div><p class="mono dim cap">App</p><a href="./app.html#/camera">Speech Camera</a><a href="./app.html#/read">Reading Lab</a><a href="./app.html#/checkup">Fluency Check-up</a><a href="./app.html#/calm">Calm &amp; Confidence</a><a href="./app.html#/learn">Learn</a></div>
+      <div><p class="mono dim cap">Creator</p><p>Ejay Gabriel</p><p class="mono dim">Frontend Developer</p><a href="https://github.com/EJ-365" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-gh"/></svg> github.com/EJ-365</a><a href="mailto:eebudonihian@gmail.com"><svg class="ic"><use href="#i-mail"/></svg> eebudonihian@gmail.com</a></div>
+    </div>
+    <div class="wrap foot-bottom mono dim"><span>© 2026 Ejay Gabriel · MIT License</span><span>Not medical advice · sources in Learn → Research</span></div>
+  </footer>
+  <script type="module" src="./src/home.js"></script>
+</body>
+</html>
