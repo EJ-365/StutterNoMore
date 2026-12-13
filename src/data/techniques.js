@@ -13,7 +13,7 @@ export const TECHNIQUES = [
   { id: 'easy-onset', family: 'Fluency shaping', title: 'Easy onset (gentle start)', minutes: 3, drill: 'onset',
     what: 'Starting the voice softly, with air flowing first and the sound growing gradually, instead of a sudden hard start.',
     why: 'Blocks often happen when the vocal folds squeeze shut at the start of a word. A gentle onset keeps them relaxed. It is a core target in speech restructuring programs.',
-    steps: ['Breathe in gently.', 'Let a little air out first, as if starting a quiet "h".', 'Start the vowel softly and let it grow louder over about a quarter of a second.', 'Watch the meter: green means gentle, red means hard.'],
+    steps: ['Breathe in gently.', 'Let a little air out first, as if starting a quiet "h".', 'Start the vowel softly and let it grow louder over about a quarter of a second.', 'After each word, compare your curve with the dashed slope. A cliff means a hard start; a slope means a gentle one.'],
     words: ['apple', 'open', 'every', 'only', 'idea', 'ocean', 'all', 'under', 'easy', 'evening', 'always', 'honest', 'hello', 'happy', 'how are you', 'I am here', 'eat an orange', 'open it up'] },
   { id: 'light-contact', family: 'Fluency shaping', title: 'Light contacts', minutes: 3, drill: 'onset',
     what: 'Touching your lips, tongue and teeth together very lightly on hard consonants like p, b, t, d, k and g.',

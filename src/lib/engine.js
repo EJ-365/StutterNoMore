@@ -15,7 +15,8 @@ export const MOMENT = {
   self: { label: 'Marked by you', kind: 'stutter', why: 'You tapped "I stuttered".', tip: 'Noticing is the first skill. Next time try a cancellation: pause, then say the word again easily.' },
   pause: { label: 'Long pause', kind: 'info', why: 'Silence of over a second in the middle of speaking, with no face tension seen.', tip: 'Pauses are fine when they are planned. If it was a block, mark it as confirmed.' },
   eyes: { label: 'Eyes closed', kind: 'secondary', why: 'Your eyes stayed shut longer than a blink (over 0.45 s) while you were starting or saying a word.', tip: 'Keep your eyes soft and open. Look at the screen or your listener while you start the word.' },
-  jerk: { label: 'Head movement', kind: 'secondary', why: 'A sudden head movement, much faster than how you usually move, came with a stuck, stretched or tense moment. Normal nods and turns while talking are not counted.', tip: 'Let your neck and shoulders go loose. Movement does not push the word out.' },
+  jerk: { label: 'Head movement', kind: 'secondary', why: 'A head movement came with a stuck, stretched or tense moment. Nodding, shaking your head and turning while you talk are never counted.', tip: 'Let your neck and shoulders go loose. Movement does not push the word out.',
+    reasons: { small: 'Small up-and-down head movements came while a word was stuck or your face was tense. Nodding and shaking your head are not counted.', sudden: 'A sudden head movement, much faster than how you usually move, came with a stuck, stretched or tense moment.' } },
   warning: { label: 'Tension rising', kind: 'secondary', why: 'Face tension rose quickly before you spoke. This often comes right before a stuttering moment.', tip: 'Drop your jaw, breathe out, start the first sound softly.' },
   hard: { label: 'Hard start', kind: 'info', why: 'Your voice jumped to full loudness almost instantly.', tip: 'Start with a little breath, like a quiet "h", then let the voice grow.' },
   fast: { label: 'Speeding up', kind: 'info', why: 'Your syllable rate went above your target.', tip: 'Slow down and stretch the first syllable of each phrase.' },
@@ -46,7 +47,7 @@ export class SpeechEngine extends EventTarget {
     this.gentle = 0; this.onsetsTotal = 0;
     this.tensionSum = 0; this.tensionN = 0;
     this.clarityWin = []; this.voicedLevels = [];
-    this.pendingFace = []; this.naturalMoves = 0; this.naturalEyes = 0;
+    this.pendingFace = []; this.naturalMoves = 0; this.naturalEyes = 0; this.headKinds = { nod: 0, shake: 0, turn: 0 }; this.recState = 'off';
     this.nervesSum = 0; this.nervesN = 0; this.nervesHigh = 0;
   }
 
@@ -87,6 +88,7 @@ export class SpeechEngine extends EventTarget {
       this.rec = new Recognizer(this.opts.lang);
       this.rec.addEventListener('final', (e) => this.onFinal(e.detail));
       this.rec.addEventListener('interim', (e) => { this.interim = e.detail; this.dispatchEvent(new CustomEvent('transcript')); });
+      this.rec.addEventListener('state', (e) => { this.recState = e.detail; this.dispatchEvent(new CustomEvent('status')); });
       this.rec.addEventListener('error', (e) => { if (e.detail !== 'no-speech' && e.detail !== 'aborted') { this.recError = e.detail; this.dispatchEvent(new CustomEvent('status')); } });
       this.rec.start();
     }
@@ -148,6 +150,7 @@ export class SpeechEngine extends EventTarget {
   // It is held for a moment so a stutter detected just after it can confirm it.
   onFaceEvent(ev) {
     const t = this.t;
+    if (ev.type === 'headnatural') { this.headKinds[ev.kind] = (this.headKinds[ev.kind] || 0) + 1; return; }
     if (this.struggleNear(t, ev.type)) return this.flagFace(ev, t);
     this.pendingFace.push({ ...ev, t });
   }
@@ -164,7 +167,7 @@ export class SpeechEngine extends EventTarget {
 
   flagFace(ev, t) {
     if (ev.type === 'eyes') this.add('eyes', { dur: ev.dur, t });
-    else if (ev.type === 'jerk' && this.cooldown('jerk', 3000)) this.add('jerk', { t });
+    else if (ev.type === 'jerk' && this.cooldown('jerk', 3000)) this.add('jerk', { t, reason: ev.kind });
   }
 
   checkPendingFace(t) {
@@ -203,7 +206,8 @@ export class SpeechEngine extends EventTarget {
     this.transcript += (this.transcript ? ' ' : '') + text;
     this.interim = '';
     const { words, reps, fillers } = analyseTranscript(text);
-    reps.forEach(() => this.add('wordrep'));
+    // one moment per repeated word or phrase, not per word inside it
+    const rs = new Set(reps); reps.filter((i) => !rs.has(i - 1)).forEach(() => this.add('wordrep'));
     const conf = this.rec?.lastConfidence;
     if (conf > 0 && conf < 0.45 && words.length >= 3 && this.cooldown('mumble', 12000)) this.add('mumble', { reason: 'captions' });
     if (fillers.length && this.cooldown('filler', 5000)) this.add('filler', { word: words[fillers[0]] });
@@ -305,7 +309,7 @@ export class SpeechEngine extends EventTarget {
       jerks: this.moments.filter((m) => m.type === 'jerk' && m.status !== 'dismissed').length,
       warnings: this.moments.filter((m) => m.type === 'warning').length,
       mumbles: this.moments.filter((m) => m.type === 'mumble' && m.status !== 'dismissed').length,
-      naturalMoves: this.naturalMoves, naturalEyes: this.naturalEyes,
+      naturalMoves: this.naturalMoves, naturalEyes: this.naturalEyes, headKinds: { ...this.headKinds },
       avgNerves: this.nervesN ? Math.round((this.nervesSum / this.nervesN) * 100) : null,
       blinksPerMin: this.face ? Math.round(this.face.blinks / minutes) : null,
       avgTension: this.tensionN ? Math.round((this.tensionSum / this.tensionN) * 100) : null,
@@ -337,7 +341,8 @@ export function longestSmooth(sum) {
   return best;
 }
 
-export function severityBand(pct) {
+export function severityBand(pct, syllables = Infinity) {
+  if (syllables < 30) return { key: 'short', label: 'Too short to rate', note: `Only ${syllables} syllable${syllables === 1 ? '' : 's'} heard. Speak or read for about a minute for a meaningful %SS.` };
   if (pct < 2) return { key: 'typical', label: 'Within the typical range', note: 'Under 2% of syllables. Most fluent speakers fall here too.' };
   if (pct < 5) return { key: 'mild', label: 'Mild', note: '2–5% of syllables stuttered.' };
   if (pct < 10) return { key: 'moderate', label: 'Moderate', note: '5–10% of syllables stuttered.' };

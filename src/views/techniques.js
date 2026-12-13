@@ -48,7 +48,7 @@ function detail(root, t) {
   if (t.drill === 'breath') { const b = breathOrb({ pattern: 'calm', onDone: done }); stopper = b.stop; drillBox.append(b.el); }
   else if (t.drill === 'onset') {
     const o = onsetTrainer(t.words || []); stopper = () => { o.stop(); if (o.results().length >= 5) done(); };
-    drillBox.append(h('p', { class: 'small muted' }, 'The meter measures how quickly your voice reaches full loudness. A slow, smooth rise is a gentle start.'), o.el);
+    drillBox.append(h('p', { class: 'small muted' }, 'The curve shows how quickly your voice reaches full loudness. Use headphones or a quiet room, and say one word at a time with a short pause between words.'), o.el);
   } else if (t.drill === 'metronome') {
     const words = 'to-day I will go to the shop and buy some bread'.split(/[\s-]+/);
     const show = h('div', { style: { fontFamily: 'var(--serif)', fontSize: '2rem', textAlign: 'center', minHeight: '3rem' } }, '…');

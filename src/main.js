@@ -5,7 +5,7 @@ import { icon } from './lib/icons.js';
 import { ttsDefaults } from './lib/speech.js';
 import { stopAllSpeech } from './lib/ui.js';
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 
 const NAV = [
   ['Daily', [['today', 'Today', 'today'], ['camera', 'Speech Camera', 'camera'], ['read', 'Reading Lab', 'read'], ['checkup', 'Fluency Check-up', 'checkup']]],

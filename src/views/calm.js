@@ -134,16 +134,84 @@ function disclose(body) {
 }
 
 function journal(body) {
-  const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
+  const MOODS = ['Very hard', 'Hard', 'Okay', 'Good', 'Great'];
+  const MOOD_COL = ['var(--bad)', 'var(--warn)', 'var(--muted)', 'var(--accent)', 'var(--good)'];
+  const DRAFT = 'stutternomore.journalDraft';
+  const fmt = (d) => new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const moodPicker = (value, onPick) => {
+    const row = h('div', { class: 'row mood-row', role: 'radiogroup', 'aria-label': 'How did talking feel?' });
+    MOODS.forEach((m, i) => row.append(h('button', { type: 'button', role: 'radio', 'aria-checked': i === value ? 'true' : 'false', class: 'chip' + (i === value ? ' on' : ''), onclick: () => {
+      onPick(i); [...row.children].forEach((c, j) => { c.classList.toggle('on', j === i); c.setAttribute('aria-checked', j === i ? 'true' : 'false'); });
+    } }, h('span', { class: 'dot', style: { background: MOOD_COL[i] } }), m)));
+    return row;
+  };
+
+  // New entry
   let mood = 2;
-  const txt = h('textarea', { rows: 4, placeholder: 'How did talking go today? What did you face, and what did you avoid?' });
-  const moodRow = h('div', { class: 'row' }, MOODS.map((m, i) => h('button', { type: 'button', class: 'chip' + (i === mood ? ' on' : ''), style: { fontSize: '1.3rem' }, 'aria-label': 'Mood ' + (i + 1), onclick: () => { mood = i; [...moodRow.children].forEach((c, j) => c.classList.toggle('on', j === i)); } }, m)));
-  const listEl = h('div', {});
-  const draw = () => { listEl.innerHTML = ''; const j = store.get().journal.slice().reverse(); if (!j.length) listEl.append(h('div', { class: 'empty small' }, 'No entries yet.'));
-    j.slice(0, 30).forEach((e) => listEl.append(h('div', { style: { padding: '10px 0', borderBottom: '1px solid var(--line)' } }, h('div', { class: 'small muted' }, MOODS[e.mood] + ' ' + new Date(e.date).toLocaleString()), h('div', {}, e.text)))); };
-  body.append(h('div', { class: 'grid g2' }, h('div', { class: 'card stack' }, h('h3', {}, 'Today'), moodRow, txt,
-    btn('Save entry', { cls: 'primary', icon: 'check', onclick: () => { if (!txt.value.trim()) return; store.update((s) => s.journal.push({ id: uid(), date: new Date().toISOString(), mood, text: txt.value.trim() })); txt.value = ''; draw(); toast('Saved'); } })),
-    h('div', { class: 'card' }, h('h3', {}, 'Past entries'), listEl)));
+  const txt = h('textarea', { rows: 4, placeholder: 'How did talking go today? What did you face, and what did you avoid?', 'aria-label': 'Journal entry' });
+  try { txt.value = localStorage.getItem(DRAFT) || ''; } catch {}
+  txt.addEventListener('input', () => { try { localStorage.setItem(DRAFT, txt.value); } catch {} });
+  const saveNew = () => {
+    const text = txt.value.trim();
+    if (!text) { toast('Write a few words first.'); txt.focus(); return; }
+    store.update((s) => s.journal.push({ id: uid(), date: new Date().toISOString(), mood, text }));
+    txt.value = ''; try { localStorage.removeItem(DRAFT); } catch {}
+    markDone('journal'); draw(); toast('Entry saved');
+  };
+  txt.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNew(); } });
+
+  // Saved entries, as an editable table
+  let editing = null, confirmDel = null, query = '';
+  const search = h('input', { type: 'search', placeholder: 'Search entries', 'aria-label': 'Search entries', style: { maxWidth: '240px' }, oninput: (e) => { query = e.target.value.trim().toLowerCase(); draw(); } });
+  const tbody = h('tbody', {});
+  const countEl = h('span', { class: 'small muted' });
+  const update = (id, patch) => store.update((s) => { const e = s.journal.find((x) => x.id === id); if (e) Object.assign(e, patch, { edited: new Date().toISOString() }); });
+  const draw = () => {
+    const all = store.get().journal;
+    all.forEach((e) => { if (!e.id) e.id = uid(); }); // entries from older versions had no id
+    const list = all.slice().reverse().filter((e) => !query || e.text.toLowerCase().includes(query) || MOODS[e.mood]?.toLowerCase().includes(query));
+    countEl.textContent = all.length ? `${all.length} entr${all.length === 1 ? 'y' : 'ies'}` : '';
+    tbody.innerHTML = '';
+    if (!list.length) tbody.append(h('tr', {}, h('td', { colspan: 4, class: 'empty small' }, all.length ? 'No entries match your search.' : 'No entries yet. Your first one will appear here.')));
+    list.forEach((e) => {
+      if (editing === e.id) {
+        let m = e.mood ?? 2;
+        const area = h('textarea', { rows: 4, 'aria-label': 'Edit entry' }); area.value = e.text;
+        const save = () => { const t = area.value.trim(); if (!t) { toast('An entry cannot be empty. Use Delete to remove it.'); return; } update(e.id, { text: t, mood: m }); editing = null; draw(); toast('Changes saved'); };
+        const cancel = () => { editing = null; draw(); };
+        area.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); save(); } if (ev.key === 'Escape') cancel(); });
+        tbody.append(h('tr', { class: 'editing' },
+          h('td', { class: 'small muted nowrap' }, fmt(e.date)),
+          h('td', { colspan: 2 }, h('div', { class: 'stack', style: { gap: '8px' } }, moodPicker(m, (v) => (m = v)), area)),
+          h('td', { class: 'nowrap' }, h('div', { class: 'row', style: { gap: '6px' } }, btn('Save', { cls: 'primary sm', icon: 'check', onclick: save }), btn('Cancel', { cls: 'sm ghost', onclick: cancel })))));
+        requestAnimationFrame(() => { area.focus(); area.setSelectionRange(area.value.length, area.value.length); });
+        return;
+      }
+      const actions = confirmDel === e.id
+        ? h('div', { class: 'row', style: { gap: '6px' } }, h('span', { class: 'small' }, 'Delete?'),
+          btn('Yes', { cls: 'sm danger', onclick: () => { store.update((s) => { s.journal = s.journal.filter((x) => x.id !== e.id); }); confirmDel = null; draw(); toast('Entry deleted'); } }),
+          btn('No', { cls: 'sm ghost', onclick: () => { confirmDel = null; draw(); } }))
+        : h('div', { class: 'row', style: { gap: '6px' } },
+          btn('Edit', { cls: 'sm', icon: 'write', onclick: () => { editing = e.id; confirmDel = null; draw(); } }),
+          h('button', { type: 'button', class: 'btn sm ghost', title: 'Delete entry', 'aria-label': 'Delete entry', html: icon('trash', 16), onclick: () => { confirmDel = e.id; draw(); } }));
+      tbody.append(h('tr', {},
+        h('td', { class: 'small muted nowrap' }, fmt(e.date), e.edited ? h('div', { class: 'small' }, 'edited ' + fmt(e.edited)) : null),
+        h('td', { class: 'nowrap' }, h('span', { class: 'dot', style: { background: MOOD_COL[e.mood] || 'var(--muted)' } }), MOODS[e.mood] || '–'),
+        h('td', { class: 'jtext' }, e.text),
+        h('td', { class: 'nowrap' }, actions)));
+    });
+  };
+
+  body.append(
+    h('div', { class: 'card stack' },
+      h('div', { class: 'row between' }, h('h3', { style: { margin: 0 } }, 'Today'), h('span', { class: 'small muted' }, 'Your draft is kept if you leave this page.')),
+      h('div', { class: 'small muted' }, 'How did talking feel?'), moodPicker(mood, (v) => (mood = v)), txt,
+      h('div', { class: 'row' }, btn('Save entry', { cls: 'primary', icon: 'check', onclick: saveNew }), h('span', { class: 'small muted hide-touch' }, h('kbd', {}, 'Ctrl'), ' + ', h('kbd', {}, 'Enter'), ' saves'))),
+    h('div', { class: 'card' },
+      h('div', { class: 'row between', style: { marginBottom: '8px' } }, h('div', { class: 'row' }, h('h3', { style: { margin: 0 } }, 'Past entries'), countEl), search),
+      h('p', { class: 'small muted', style: { marginTop: 0 } }, 'Made a mistake? Press Edit on any entry to change the words or the mood.'),
+      h('div', { class: 'table-wrap' }, h('table', { class: 't journal-table' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Date'), h('th', {}, 'Mood'), h('th', {}, 'Entry'), h('th', {}, ''))), tbody)))
+  );
   draw();
 }
-export { esc };

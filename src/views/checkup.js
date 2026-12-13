@@ -123,7 +123,7 @@ export function renderReport(rep, prev) {
   const ib = impactBand(rep.impact);
   const tot = (rep.reading?.syllables || 0) + (rep.speaking?.syllables || 0);
   const overall = tot ? Math.round((((rep.reading?.stutters || 0) + (rep.speaking?.stutters || 0)) / tot) * 1000) / 10 : 0;
-  const ob = severityBand(overall);
+  const ob = severityBand(overall, tot);
   const row = (label, f, unit = '') => h('tr', {}, h('td', {}, label), h('td', {}, rep.reading ? String(f(rep.reading) ?? '–') + unit : '–'), h('td', {}, rep.speaking ? String(f(rep.speaking) ?? '–') + unit : '–'));
   const diff = (a, b, lowerBetter = true) => { if (a == null || b == null) return ''; const d = Math.round((a - b) * 10) / 10; if (!d) return ' (same)'; return ` (${d > 0 ? '+' : ''}${d}${(lowerBetter ? d < 0 : d > 0) ? ' better' : ''})`; };
   const rec = recommend(rep);

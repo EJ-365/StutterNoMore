@@ -64,29 +64,80 @@ export function metronome({ bpm = 70, onBeat } = {}) {
 
 // Onset trainer: says a word, listens to how the voice starts, and scores it.
 export function onsetTrainer(words = []) {
-  let i = 0, va = null, stream = null, results = [], t0 = 0, poll = null;
-  const word = h('div', { style: { fontFamily: 'var(--serif)', fontSize: '2.4rem', textAlign: 'center', minHeight: '3.2rem' } }, words[0] || 'Say any word');
-  const meter = h('div', { class: 'bar', style: { height: '18px' } }, h('i', { style: { width: '0%' } }));
-  const verdict = h('div', { style: { textAlign: 'center', minHeight: '2.6rem', fontSize: '1.1rem' } }, 'Press Start, then say the word with a soft, gentle start.');
-  const score = h('div', { class: 'row', style: { justifyContent: 'center' } });
+  let i = 0, va = null, stream = null, results = [], t0 = 0, poll = null, readyT = null, hardRun = 0;
+  let level = store.get().settings.onsetLevel || 'normal';
+  const LEVELS = [['easy', 'Beginner'], ['normal', 'Standard'], ['strict', 'Advanced']];
+  const word = h('div', { class: 'onset-word' }, words[0] || 'Say any word');
+  const meter = h('div', { class: 'bar', style: { height: '12px' }, title: 'Microphone level' }, h('i', { style: { width: '0%' } }));
+  const curve = h('canvas', { class: 'onset-curve', role: 'img', 'aria-label': 'Shape of your last word start' });
+  const verdict = h('div', { class: 'onset-verdict', 'aria-live': 'polite' }, 'Press Start listening, wait for "Listening", then say the word.');
+  const tally = h('div', { class: 'small muted', style: { textAlign: 'center' } });
+  const score = h('div', { class: 'row', style: { justifyContent: 'center', gap: '6px' } });
+  const levelRow = h('div', { class: 'row', style: { justifyContent: 'center' } }, h('span', { class: 'small muted' }, 'Level:'),
+    LEVELS.map(([id, label]) => h('button', { type: 'button', class: 'chip' + (id === level ? ' on' : ''), 'data-level': id, onclick: (e) => {
+      level = id; store.update((s) => { s.settings.onsetLevel = id; });
+      [...levelRow.querySelectorAll('.chip')].forEach((c) => c.classList.toggle('on', c.dataset.level === id));
+    } }, label)));
   const start = btn('Start listening', { cls: 'primary', icon: 'mic' });
   const hear = speakBtn('Hear it', () => words[i], { opts: () => ({ lang: store.get().profile.lang, rate: 0.75 }) });
-  const next = btn('Next word', { icon: 'arrow', onclick: () => { i = (i + 1) % words.length; word.textContent = words[i]; } });
-  const drawScore = () => { score.innerHTML = ''; results.slice(-12).forEach((q) => score.append(h('span', { class: 'dot', style: { width: '14px', height: '14px', background: q === 'gentle' ? 'var(--good)' : q === 'medium' ? 'var(--warn)' : 'var(--bad)' }, title: q }))); };
-  const stop = () => { clearInterval(poll); va?.stop(); stream?.getTracks().forEach((t) => t.stop()); va = null; start.innerHTML = '<span>Start listening</span>'; if (t0) logMinutes((performance.now() - t0) / 60000); t0 = 0; };
+  const nextWord = () => { if (!words.length) return; i = (i + 1) % words.length; word.textContent = words[i]; };
+  const next = btn('Next word', { icon: 'arrow', onclick: nextWord });
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const QCOL = { gentle: '--good', medium: '--warn', hard: '--bad' };
+  const drawCurve = (pts = null, rise = 0, q = null) => {
+    const w = curve.clientWidth || 520, ht = 120, dpr = window.devicePixelRatio || 1;
+    curve.width = w * dpr; curve.height = ht * dpr;
+    const g = curve.getContext('2d'); g.scale(dpr, dpr);
+    const L = 8, R = 8, T = 10, B = 18, X = (ms) => L + (Math.min(ms, 600) / 600) * (w - L - R), Y = (v) => T + (1 - v) * (ht - T - B);
+    g.font = '11px Inter, sans-serif'; g.fillStyle = css('--muted'); g.strokeStyle = css('--line'); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(w - R, Y(0)); g.stroke();
+    [0, 200, 400, 600].forEach((ms) => g.fillText(ms + ' ms', Math.min(w - 40, X(ms)), ht - 4));
+    // the target: a smooth slope reaching full voice after about a quarter of a second
+    g.setLineDash([5, 4]); g.strokeStyle = css('--good'); g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(250), Y(0.92)); g.lineTo(X(600), Y(0.98)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = css('--good'); g.fillText('target: smooth slope', X(260), Y(0.92) + 14);
+    if (!pts?.length) return;
+    g.strokeStyle = css(QCOL[q] || '--accent'); g.lineWidth = 2.5; g.beginPath();
+    pts.forEach(([ms, v], k) => (k ? g.lineTo(X(ms), Y(v)) : g.moveTo(X(ms), Y(v)))); g.stroke();
+    g.fillStyle = g.strokeStyle; g.fillRect(X(rise) - 1, T, 2, ht - T - B);
+  };
+  const drawScore = () => {
+    score.innerHTML = '';
+    results.slice(-12).forEach((q) => score.append(h('span', { class: 'dot', style: { width: '14px', height: '14px', background: `var(${QCOL[q]})` }, title: q })));
+    const g = results.filter((q) => q === 'gentle').length;
+    tally.textContent = results.length ? `${g} gentle out of ${results.length} tries` : '';
+  };
+  const say = (html) => { verdict.innerHTML = html; };
+  const ttsBusy = () => hasTTS && window.speechSynthesis.speaking;
+  const stop = () => {
+    clearInterval(poll); clearTimeout(readyT); va?.stop(); stream?.getTracks().forEach((t) => t.stop()); va = null; stream = null;
+    start.innerHTML = '<span>Start listening</span>'; start.classList.add('primary');
+    if (t0) logMinutes((performance.now() - t0) / 60000); t0 = 0;
+  };
   start.onclick = async () => {
-    if (va) return stop();
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } }); }
-    catch { toast('Allow the microphone to use this drill.'); return; }
-    va = new VoiceAnalyzer(stream); await va.start(); t0 = performance.now();
-    start.innerHTML = '<span>Stop</span>';
+    if (va) { stop(); say('Stopped. Press Start listening to try again.'); return; }
+    start.disabled = true; say('<span class="spinner" aria-hidden="true"></span> Opening the microphone…');
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+    catch { start.disabled = false; say('<b style="color:var(--bad)">The microphone is blocked.</b> Allow it in the address bar, then press Start listening again.'); return; }
+    va = new VoiceAnalyzer(stream); await va.start(); t0 = performance.now(); start.disabled = false;
+    start.innerHTML = '<span>Stop</span>'; start.classList.remove('primary');
+    say('Getting ready… stay quiet for a second while the app hears your room.');
+    readyT = setTimeout(() => say(`<b>Listening.</b> Breathe in, let a little air out, then say “${word.textContent}” softly.`), 1300);
     poll = setInterval(() => { meter.firstChild.style.width = Math.min(100, va.level * 100) + '%'; }, 60);
+    va.addEventListener('onsetquiet', () => { if (!ttsBusy()) say('Too quiet to judge. Speak a little louder or move closer to the microphone.'); });
     va.addEventListener('onset', (e) => {
-      const q = onsetQuality(e.detail.rise); results.push(q); drawScore();
-      verdict.innerHTML = q === 'gentle' ? '<b style="color:var(--good)">Gentle start.</b> That is the feeling to remember.' : q === 'medium' ? '<b style="color:var(--warn)">Fairly gentle.</b> Let a little air out first, then let the sound grow.' : '<b style="color:var(--bad)">Hard start.</b> Relax your throat and try again, softer, like a sigh.';
-      if (q === 'gentle' && words.length) setTimeout(() => { i = (i + 1) % words.length; word.textContent = words[i]; }, 900);
+      if (ttsBusy()) return; // ignore the app's own voice
+      const q = onsetQuality(e.detail.rise, level); results.push(q); drawScore(); drawCurve(e.detail.curve, e.detail.rise, q);
+      hardRun = q === 'hard' ? hardRun + 1 : 0;
+      const ms = Math.round(e.detail.rise);
+      if (q === 'gentle') say(`<b style="color:var(--good)">Gentle start</b> (${ms} ms). That is the feeling to remember.`);
+      else if (q === 'medium') say(`<b style="color:var(--warn)">Almost</b> (${ms} ms). Let a little air out first, then let the sound grow.`);
+      else if (hardRun >= 3) say(`<b style="color:var(--bad)">Still a hard start</b> (${ms} ms). Try a sigh first: say “hhh…${word.textContent}”, or switch the level to Beginner.`);
+      else say(`<b style="color:var(--bad)">Hard start</b> (${ms} ms). Your voice jumped to full volume. Relax your throat and start softer, like a sigh.`);
+      if (q === 'gentle' && words.length) setTimeout(nextWord, 1100);
     });
   };
-  const el = h('div', { class: 'stack' }, word, meter, verdict, score, h('div', { class: 'row', style: { justifyContent: 'center' } }, start, words.length ? hear : null, words.length ? next : null));
+  const el = h('div', { class: 'stack onset' }, word, curve, meter, verdict, tally, score, levelRow,
+    h('div', { class: 'row', style: { justifyContent: 'center' } }, start, words.length ? hear : null, words.length ? next : null));
+  requestAnimationFrame(() => drawCurve());
   return { el, stop, results: () => results };
 }

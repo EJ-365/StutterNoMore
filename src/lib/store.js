@@ -5,7 +5,7 @@ const defaults = () => ({
   settings: {
     theme: 'light', largeText: false, contrast: false, reduceMotion: false,
     ttsRate: 0.9, voice: '', sensitivity: 'normal', cueSound: false,
-    useTranscript: true, cues: true,
+    useTranscript: true, cues: true, onsetLevel: 'normal',
   },
   ratings: [],      // {date, value 0-9, note}
   sessions: [],     // speech sessions summaries

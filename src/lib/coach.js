@@ -24,6 +24,14 @@ function softTone() {
 
 const REC_ERR = (e) => ({ 'audio-capture': 'Live captions could not use the microphone; voice and face coaching still work.', 'not-allowed': 'Live captions are blocked in this browser; voice and face coaching still work.', 'service-not-allowed': 'Live captions are not available in this browser; voice and face coaching still work.', network: 'Live captions need an internet connection; voice and face coaching still work offline.', 'language-not-supported': 'Live captions do not support this language here; voice and face coaching still work.' }[e] || 'Live captions stopped (' + e + '); voice and face coaching still work.');
 
+function notCounted(sum) {
+  if (!sum.camera) return '';
+  const k = sum.headKinds || {}, pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const parts = [k.nod && pl(k.nod, 'nod', 'nods'), k.shake && pl(k.shake, 'head shake', 'head shakes'), k.turn && pl(k.turn, 'turn or gesture', 'turns or gestures'),
+    sum.naturalMoves && pl(sum.naturalMoves, 'other head movement', 'other head movements'), sum.naturalEyes && pl(sum.naturalEyes, 'eye closure', 'eye closures')].filter(Boolean);
+  return parts.length ? h('p', { class: 'small muted' }, `Not counted: ${parts.join(', ')}. These happened without a stuck or tense moment, so they were treated as normal movement.`) : '';
+}
+
 export function createCoach(opts = {}) {
   const S = store.get().settings, P = store.get().profile;
   const o = {
@@ -47,17 +55,35 @@ export function createCoach(opts = {}) {
   const mEyes = meter('Eyes');
   const mMouth = meter('Mouth movement');
   const mNerves = meter('Nerves signs');
+  const mHead = meter('Head movement');
+  const regionEl = h('div', { class: 'small muted', style: { marginTop: '-4px' } });
+  const HEAD = { still: ['still', 0, ''], nod: ['nodding (yes) · not counted', 45, ''], shake: ['shaking (no) · not counted', 45, ''], turn: ['turning or gesturing · not counted', 55, ''], small: ['small up-down movement', 30, 'var(--warn)'], sudden: ['sudden movement', 90, 'var(--accent2)'] };
+  const REGION = { brows: 'brows', eyes: 'eyes squeezed', nose: 'nose wrinkled', lips: 'lips pressed', jaw: 'jaw pushed or tight' };
   const onsetEl = h('div', { class: 'small muted' }, 'Start a word to see your onset.');
   const counts = h('div', { class: 'row small' });
-  const markBtn = btn('I stuttered', { icon: 'flag', cls: 'sm', onclick: () => engine?.markSelf() });
+  const markBtn = btn('I stuttered', { icon: 'flag', cls: 'sm', title: 'I stuttered (shortcut: M)', onclick: () => engine?.markSelf() });
+  markBtn.append(h('kbd', {}, 'M'));
   markBtn.disabled = true;
-  const meters = h('div', { class: 'card meters' }, mLevel.el, mRate.el, o.camera ? mTension.el : null, o.camera ? mEyes.el : null, o.camera ? mMouth.el : null, o.camera ? mNerves.el : null,
-    h('div', {}, h('div', { class: 'lab' }, 'Last word start'), onsetEl), h('div', { class: 'row between' }, counts, markBtn));
+  const recalBtn = o.camera ? btn('Recalibrate face', { icon: 'refresh', cls: 'sm ghost', title: 'Relearn your relaxed face, e.g. after the light changes', onclick: () => {
+    if (!engine?.face) return; engine.face.recalibrate(); statePill.textContent = 'Calibrating… relax your face and look at the screen'; toast('Relax your face and look at the screen for a few seconds.');
+  } }) : null;
+  if (recalBtn) recalBtn.disabled = true;
+  const meters = h('div', { class: 'card meters' }, mLevel.el, mRate.el, o.camera ? mTension.el : null, o.camera ? regionEl : null, o.camera ? mEyes.el : null, o.camera ? mMouth.el : null, o.camera ? mHead.el : null, o.camera ? mNerves.el : null,
+    h('div', {}, h('div', { class: 'lab' }, 'Last word start'), onsetEl), h('div', { class: 'row between' }, counts, h('div', { class: 'row', style: { gap: '6px' } }, recalBtn, markBtn)));
 
   const momentsEl = h('div', { class: 'moments' }, h('div', { class: 'empty small' }, 'Moments will appear here with the reason for each one. Tap ✓ to confirm or ✕ to dismiss.'));
   const momentsCard = h('div', { class: 'card' }, h('div', { class: 'row between' }, h('h3', {}, 'Moments'), h('span', { class: 'small muted' }, 'You have the final say')), momentsEl);
   const trEl = h('div', { class: 'transcript' }, h('span', { class: 'muted small' }, o.transcript ? 'Your words appear here as you speak.' : (hasRecognition ? 'Transcript is off in Settings.' : 'Live transcript needs Chrome or Edge. Voice and face analysis still work.')));
-  const trCard = h('div', { class: 'card' }, h('h3', {}, 'Transcript'), trEl);
+  const capEl = h('span', { class: 'cap-state', hidden: !o.transcript }, 'Captions off');
+  const CAP = { listening: ['Captions on', 'cap-state on'], restarting: ['Captions reconnecting…', 'cap-state warn'], off: ['Captions off', 'cap-state'] };
+  const setCap = (st) => { const [t, c] = CAP[st] || CAP.off; capEl.textContent = t; capEl.className = c; };
+  const trCard = h('div', { class: 'card' }, h('div', { class: 'row between' }, h('h3', { style: { margin: 0 } }, 'Transcript'), capEl), trEl,
+    o.transcript ? h('p', { class: 'small muted', style: { margin: '8px 0 0' } }, 'Highlighted: repeated words or phrases (red) and fillers (yellow). Captions often tidy stutters away, so they miss some.') : null);
+  const onKey = (e) => {
+    if (e.key !== 'm' && e.key !== 'M') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return;
+    if (engine?.running) { e.preventDefault(); engine.markSelf(); toast('Marked'); }
+  };
   const statusEl = h('div', { class: 'small muted' });
 
   let engine = null, timer = null, release = null, cueTimer = null, startedAt = 0;
@@ -125,10 +151,11 @@ export function createCoach(opts = {}) {
     statePill.className = 'pill' + (o.record ? ' rec' : '');
     startedAt = performance.now();
     release = wakeLock();
-    markBtn.disabled = false;
+    markBtn.disabled = false; if (recalBtn) recalBtn.disabled = false;
+    document.addEventListener('keydown', onKey);
     setTimeout(() => { if (engine?.running && !engine.face) statePill.textContent = 'Listening'; }, 1300);
     engine.addEventListener('calibrated', () => { statePill.textContent = 'Listening'; });
-    engine.addEventListener('status', () => { if (!engine) return; statusEl.textContent = [engine.faceError, engine.recError && REC_ERR(engine.recError)].filter(Boolean).join(' · '); });
+    engine.addEventListener('status', () => { if (!engine) return; setCap(engine.recState); statusEl.textContent = [engine.faceError, engine.recError && REC_ERR(engine.recError)].filter(Boolean).join(' · '); });
     engine.addEventListener('moment', (e) => {
       const m = e.detail, def = MOMENT[m.type];
       if (def.kind !== 'info' || m.type === 'fast' || m.type === 'hard' || m.type === 'mumble' || m.type === 'nerves') showCue(def.label + (m.type === 'fast' && m.rate ? ` (${m.rate}/min)` : ''), def.tip, whyOf(m));
@@ -154,8 +181,13 @@ export function createCoach(opts = {}) {
         mTension.set(fm.tension * 100, Math.round(fm.tension * 100) + '%', fm.tension > 0.55 ? 'var(--bad)' : fm.tension > 0.3 ? 'var(--warn)' : '');
         mEyes.set((fm.eyes || 0) * 100, fm.eyesClosedMs > 300 ? 'closed ' + (fm.eyesClosedMs / 1000).toFixed(1) + 's' : 'open', fm.eyesClosedMs > 450 ? 'var(--bad)' : '');
         if (fm.calibrated) { const nv = fm.nerves * 100; mNerves.set(nv, nv < 25 ? 'calm' : nv < 45 ? 'some' : 'high', nv >= 45 ? 'var(--accent2)' : nv >= 25 ? 'var(--warn)' : ''); }
+        if (!fm.calibrated && fm.calibPct != null) statePill.textContent = `Calibrating ${Math.round(fm.calibPct * 100)}% · relax your face and look at the screen`;
+        const hs = HEAD[fm.head] || HEAD.still; mHead.set(fm.head === 'still' ? Math.min(20, fm.headSpeed / 4) : hs[1], hs[0], hs[2]);
+        const top = Object.entries(fm.regions || {}).filter(([, v]) => v > 0.3).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => REGION[k]);
+        const rt = fm.calibrated && fm.tension > 0.25 && top.length ? 'Most tension: ' + top.join(', ') : '';
+        if (regionEl.textContent !== rt) regionEl.textContent = rt;
         if (engine.mouthRange != null) { const mv = Math.min(100, (engine.mouthRange / 0.25) * 100); mMouth.set(mv, mv < 25 ? 'small' : mv < 55 ? 'okay' : 'clear', mv < 25 ? 'var(--warn)' : ''); }
-      } else if (engine.face) { mTension.set(0, 'no face'); mEyes.set(0, '–'); mMouth.set(0, '–'); mNerves.set(0, '–'); }
+      } else if (engine.face) { mTension.set(0, 'no face'); mEyes.set(0, '–'); mMouth.set(0, '–'); mNerves.set(0, '–'); mHead.set(0, '–'); regionEl.textContent = ''; }
       const q = fm?.quality || '';
       if (q !== qualityEl.textContent) { qualityEl.textContent = q; qualityEl.hidden = !q; }
       o.onTick?.(engine);
@@ -167,7 +199,8 @@ export function createCoach(opts = {}) {
   async function stop() {
     if (!engine) return null;
     clearInterval(timer); release?.(); loadEl.hidden = true; qualityEl.hidden = true;
-    markBtn.disabled = true;
+    markBtn.disabled = true; if (recalBtn) recalBtn.disabled = true;
+    document.removeEventListener('keydown', onKey); setCap('off');
     const sum = await engine.stop();
     statePill.textContent = 'Stopped';
     ph.style.display = ''; ph.innerHTML = `<div>${icon('check', 30)}<p>Session finished.</p></div>`;
@@ -190,7 +223,8 @@ export function renderSummary(result, { title = 'Session summary', onDone, extra
   const statsEl = h('div', { class: 'grid g4' });
   const draw = () => {
     rescore(sum);
-    const band = severityBand(sum.pctSS);
+    const band = severityBand(sum.pctSS, sum.syllables);
+    bandEl.className = 'note' + (band.key === 'typical' || band.key === 'mild' || band.key === 'short' ? ' green' : '');
     statsEl.innerHTML = '';
     const items = [
       [sum.pctSS + '%', 'syllables stuttered (%SS)'],
@@ -250,7 +284,7 @@ export function renderSummary(result, { title = 'Session summary', onDone, extra
     h('div', { class: 'row between' }, h('h2', {}, title), h('div', { class: 'row noprint' },
       recording ? h('a', { class: 'btn sm', href: URL.createObjectURL(recording), download: `stutternomore-${sum.date.slice(0, 10)}.webm`, html: icon('download', 16) + '<span>Download video</span>' }) : null)),
     bandEl, statsEl,
-    sum.camera && (sum.naturalMoves || sum.naturalEyes) ? h('p', { class: 'small muted' }, `Not counted: ${[sum.naturalMoves ? `${sum.naturalMoves} head movement${sum.naturalMoves > 1 ? 's' : ''}` : '', sum.naturalEyes ? `${sum.naturalEyes} eye closure${sum.naturalEyes > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ')} that looked like normal talking, thinking or resting, because no stuck sound, pause or tension came with them.`) : '',
+    notCounted(sum),
     extra || '',
     h('div', { class: 'grid g2' },
       h('div', { class: 'card' }, h('h3', {}, 'Review the moments'), h('p', { class: 'small muted' }, 'Detection is not perfect. Confirm the ones that were real and dismiss the rest. The numbers above update as you go.'), list),

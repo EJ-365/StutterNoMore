@@ -120,6 +120,7 @@ export class VoiceAnalyzer extends EventTarget {
     const rms = Math.sqrt(sum / this.time.length);
     const db = 20 * Math.log10(rms + 1e-9);
     this.env = this.env < db ? 0.55 * this.env + 0.45 * db : 0.82 * this.env + 0.18 * db;
+    this.db = db;
 
     if (now < this.calibUntil) { this.floorSamples.push(db); this.floor = Math.min(...this.floorSamples.slice(-60), -35); this.level = 0; return; }
     if (!this.voiced) this.floor = db < this.floor ? 0.9 * this.floor + 0.1 * db : 0.998 * this.floor + 0.002 * db;
@@ -140,9 +141,9 @@ export class VoiceAnalyzer extends EventTarget {
       this.pitch = this.estimatePitch();
       // onset rise time (gentle vs hard onset)
       if (!this.riseDone) {
-        this.segPeakEnv = Math.max(this.segPeakEnv, this.env);
-        this.riseHist.push([t, this.env]);
-        if (t - this.segStart > 450) this.finishRise(t);
+        this.segPeakEnv = Math.max(this.segPeakEnv, db);
+        this.riseHist.push([t, db]);
+        if (t - this.segStart > 600) this.finishRise(t);
       }
       // syllable nuclei: local maxima with a 2.5 dB dip between them
       if (this.env > this.localMax) { this.localMax = this.env; this.localMaxT = t; this.localMaxBands = bands; }
@@ -202,21 +203,25 @@ export class VoiceAnalyzer extends EventTarget {
     }
     this.lastVoiceStart = t;
     this.segStart = t;
-    this.segPeakEnv = this.env;
+    this.segPeakEnv = this.db;
     this.riseDone = gap < 250 && this.lastVoiceEnd > 0; // continuous speech, not a new onset
-    this.startEnv = this.env;
-    this.riseHist = [[t, this.env]];
+    this.startEnv = Math.min(this.db, this.thr);
+    this.riseHist = [[t, this.db]];
   }
 
   finishRise(t) {
     this.riseDone = true;
-    // time from crossing the voice threshold until the level reaches 80% of the onset peak (in dB)
-    const target = this.startEnv + 0.8 * (this.segPeakEnv - this.startEnv);
-    const hit = (this.riseHist || []).find(([, e]) => e >= target);
+    // Rise time: from crossing the voice threshold until the raw level is within 3 dB of the onset peak
+    // (about 70% of full loudness). A hard glottal start gets there in a few tens of ms; an easy onset ramps up.
+    const hist = this.riseHist || [];
+    if (this.segPeakEnv - this.startEnv < 6) { this.dispatchEvent(new CustomEvent('onsetquiet')); return; }
+    const target = this.segPeakEnv - 3;
+    const hit = hist.find(([, e]) => e >= target);
     const rise = hit ? hit[0] - this.segStart : t - this.segStart;
-    if (this.segPeakEnv - this.startEnv < 6) return; // too quiet to judge
-    const ev = { t: this.segStart, rise };
-    this.onsets.push(ev);
+    const span = this.segPeakEnv - this.startEnv;
+    const curve = hist.map(([tt, e]) => [tt - this.segStart, Math.max(0, Math.min(1, (e - this.startEnv) / span))]);
+    const ev = { t: this.segStart, rise, curve };
+    this.onsets.push({ t: ev.t, rise });
     if (this.onsets.length > 60) this.onsets.shift();
     this.dispatchEvent(new CustomEvent('onset', { detail: ev }));
   }
@@ -243,8 +248,11 @@ export class VoiceAnalyzer extends EventTarget {
   }
 }
 
-export function onsetQuality(rise) {
-  if (rise >= 140) return 'gentle';
-  if (rise >= 70) return 'medium';
+// Rise-time limits (ms) for a gentle and a medium start. The trainer lets people pick an easier or stricter level.
+export const ONSET_LEVELS = { easy: [90, 45], normal: [120, 60], strict: [170, 85] };
+export function onsetQuality(rise, level = 'normal') {
+  const [g, m] = ONSET_LEVELS[level] || ONSET_LEVELS.normal;
+  if (rise >= g) return 'gentle';
+  if (rise >= m) return 'medium';
   return 'hard';
 }

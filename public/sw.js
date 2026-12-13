@@ -1,5 +1,5 @@
 // Offline support: pages network-first, everything else cache-first (assets are content-hashed).
-const CACHE = 'snm-v5';
+const CACHE = 'snm-v6';
 const CORE = ['./', './index.html', './app.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './aaf-worklet.js'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
