@@ -1,5 +1,7 @@
 # StutterNoMore
 
+**Live demo:** https://stutternomore.netlify.app
+
 A free, open-source practice app for people who stutter, and for the parents, partners, teachers and friends who listen to them. It runs entirely in the browser and can be installed as an app (PWA).
 
 Built by **Ejay Gabriel**, Frontend Developer ([github.com/EJ-365](https://github.com/EJ-365)), who stutters.
