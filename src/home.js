@@ -35,7 +35,7 @@ installBtn.addEventListener('click', async () => {
 });
 window.addEventListener('appinstalled', () => { installBtn.hidden = true; installTip.hidden = true; });
 
-$('copyEmail').addEventListener('click', async (e) => {
+$('copyEmail')?.addEventListener('click', async (e) => {
   const label = e.currentTarget.querySelector('span');
   try { await navigator.clipboard.writeText('eebudonihian@gmail.com'); label.textContent = 'Copied'; setTimeout(() => { label.textContent = 'Copy email'; }, 1800); }
   catch { location.href = 'mailto:eebudonihian@gmail.com'; }
